@@ -1018,6 +1018,9 @@ static void DrawSettings(HDC dc)
         Text(dc, s_fontSmall, kTextDim, 22, 404, 580, 452, DT_LEFT | DT_WORDBREAK,
              L"Нет строк - не тот порт. Строки с ошибкой - не та скорость.");
     }
+    // the map's terms (the user 2026-11-29)
+    Text(dc, s_fontSmall, kTextDim, 22, 452, 598, 476, DT_LEFT,
+         L"Условия API Яндекс Карт: https://yandex.ru/legal/maps_api/");
 }
 
 static void DrawStatus(HDC dc)
