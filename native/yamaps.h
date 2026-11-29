@@ -70,6 +70,7 @@ struct Image { HBITMAP bmp; int w, h; };
 unsigned short* ImageCreate(int w, int h, Image* out);   // 16bpp RGB565, bottom-up
 bool ImageFromMemory(const unsigned char* data, int len, Image* out);
 bool ImageFromFile(const wchar_t* path, Image* out);
+bool TileFromFile(const wchar_t* path, Image* out);   // a cache tile: deleted if broken
 void ImageFree(Image* im);
 
 // Request geometry. Map centers are snapped to a grid with half-image step,

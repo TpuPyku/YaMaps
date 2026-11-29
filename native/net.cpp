@@ -310,7 +310,7 @@ static void Fetch(const MapRequest& r, MapResult* res)
             StampFile(h, g_today);   // fresh for another cache_days
             CloseHandle(h);
         }
-        if (!ImageFromFile(file, &res->img))
+        if (!TileFromFile(file, &res->img))   // (broken: deleted, the next one a whole download)
             res->err = NET_DECODE;
     } else if (res->err == NET_OK) {
         res->bytes = bodyLen;

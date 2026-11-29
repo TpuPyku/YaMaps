@@ -249,7 +249,7 @@ CacheEntry* CacheFind(const MapRequest& r, bool loadFromDisk)
     wchar_t path[MAX_PATH];
     CachePath(path, r);
     Image img;
-    if (!ImageFromFile(path, &img))
+    if (!TileFromFile(path, &img))
         return NULL;
     CacheEntry* e = CacheAdd(r, img, 0);
     e->fileDay = FileDay(path);
