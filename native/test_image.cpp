@@ -161,6 +161,8 @@ static void TestPngFits()   // the check at the door, its edges
     n = Png(4, 4, 3);
     Check(!PngFits(s_png, n - 12), "fits: no IEND (cut after the data) - no");
     Check(!PngFits(s_png, n - 1), "fits: IEND cut by a byte - no");
+    Be32(s_png + n - 12, 1);
+    Check(!PngFits(s_png, n), "fits: IEND a byte longer than the file - no");
     Be32(s_png + n - 12, 0x80000000);
     Check(!PngFits(s_png, n), "fits: IEND said to be 2 GB long - no");
     Check(!PngFits(s_png, 8), "fits: the signature alone - no");
@@ -211,6 +213,7 @@ static void TestBigFile()   // a damaged card's file system: a tile's size said 
     unsigned char* d = NULL;
     int len = 0;
     Check(ReadWholeFile(path, &d, &len) && len == 8 << 20, "8 MB: read (the biggest let in)");
+    Check(d && !d[len], "read: a zero after the data (the ini's parser stops there)");
     free(d);
     h = CreateFile(path, GENERIC_WRITE, 0, NULL, OPEN_EXISTING, 0, NULL);
     SetFilePointer(h, (8 << 20) + 1, NULL, FILE_BEGIN);
