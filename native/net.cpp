@@ -1,4 +1,5 @@
 ﻿#include "yamaps.h"
+#include "vsock.h"
 
 // Map downloader: one worker thread, "latest request wins".
 // While a download is running new requests overwrite the pending one,
@@ -45,7 +46,7 @@ static bool WaitSocket(SOCKET s, bool write, int sec)
     timeval tv;
     tv.tv_sec = sec;
     tv.tv_usec = 0;
-    int r = write ? select(0, NULL, &set, &err, &tv) : select(0, &set, NULL, &err, &tv);
+    int r = write ? VSockSelect(NULL, &set, &err, &tv) : VSockSelect(&set, NULL, &err, &tv);
     return r > 0 && FD_ISSET(s, &set);
 }
 
@@ -60,7 +61,7 @@ static int HttpGet(const char* host, const char* path, const char* ifNoneMatch,
     *status = 0;
     // The phone's DNS often fails (11001 after 1.5-11 s): when a lookup fails, the last address is used.
     if (!s_hostFresh) {
-        hostent* he = gethostbyname(host);
+        hostent* he = VSockHost(host);
         if (he) {
             memcpy(&s_hostAddr, he->h_addr_list[0], 4);
             s_hostFresh = true;
@@ -84,7 +85,7 @@ static int HttpGet(const char* host, const char* path, const char* ifNoneMatch,
 
     u_long nb = 1;
     ioctlsocket(s, FIONBIO, &nb);
-    if (connect(s, (sockaddr*)&sa, sizeof(sa)) != 0 && WSAGetLastError() != WSAEWOULDBLOCK) {
+    if (VSockConnect(s, (sockaddr*)&sa, sizeof(sa)) != 0 && WSAGetLastError() != WSAEWOULDBLOCK) {
         Log("net: connect failed (%d)", WSAGetLastError());
         closesocket(s);
         s_hostFresh = false;
@@ -106,7 +107,7 @@ static int HttpGet(const char* host, const char* path, const char* ifNoneMatch,
     int reqLen = _snprintf(req, sizeof(req),
         "GET %s HTTP/1.0\r\nHost: %s\r\nUser-Agent: YaMapsCE/1.0\r\n%sConnection: close\r\n\r\n",
         path, host, cond);
-    if (send(s, req, reqLen, 0) != reqLen) {
+    if (VSockSend(s, req, reqLen) != reqLen) {
         closesocket(s);
         return NET_CONNECT;
     }
@@ -136,7 +137,7 @@ static int HttpGet(const char* host, const char* path, const char* ifNoneMatch,
             }
             buf = nbuf;
         }
-        int n = recv(s, buf + len, cap - len, 0);
+        int n = VSockRecv(s, buf + len, cap - len);
         if (n < 0) {
             result = NET_TIMEOUT;
             break;
